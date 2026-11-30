@@ -1,0 +1,905 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>[Economize Brasil]</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- VIEW 1: PÁGINA DO PRODUTO -->
+    <main id="productView" class="view active">
+      <!-- Barra superior de navegação que alterna conforme a rolagem -->
+      <header id="stickyScrollTabs" class="scroll-tabs-header" aria-label="Seções do produto">
+        <button type="button" class="scroll-tab active" data-target="section-overview">Visão geral</button>
+        <button type="button" class="scroll-tab" data-target="section-reviews">Avaliações</button>
+        <button type="button" class="scroll-tab" data-target="section-description">Descrição</button>
+      </header>
+
+      <!-- HERO / BANNER PRINCIPAL -->
+      <section id="section-overview" class="hero-section">
+        <div class="hero-top-banner">
+          <div class="hero-headline-box">
+            <span class="hero-kicker" id="heroKicker">PROFISSIONAIS ESCOLHEM!</span>
+            <p class="hero-subkicker" id="heroSubkicker">POTÊNCIA, DURABILIDADE E DESEMPENHO EM UM SÓ KIT</p>
+          </div>
+          <span class="hero-counter-pill" id="heroCounter">1/10</span>
+        </div>
+
+        <div class="hero-visual-stage">
+          <img id="heroImage" src="assets/hero-kit.jpg" alt="Kit Ferramentas 2.10m · 1800 Galhos" />
+          <div class="hero-badges-strip">
+            <span class="spec-chip">⚡ POTÊNCIA PROFISSIONAL</span>
+            <span class="spec-chip">🛡️ ALTA DURABILIDADE</span>
+            <span class="spec-chip">🔋 BATERIA DE LONGA DURAÇÃO</span>
+            <span class="spec-chip">✋ DESIGN ERGONÔMICO</span>
+            <span class="spec-chip">🔧 IDEAL USO INTENSIVO</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAIXA LARANJA OFERTA RELÂMPAGO -->
+      <section class="flash-sale-banner">
+        <div class="flash-price-left">
+          <span class="flash-discount-pill" id="flashDiscountBadge">-83%</span>
+          <div class="flash-price-stack">
+            <div class="flash-current-row">
+              <span class="flash-currency">R$</span>
+              <strong class="flash-price-main" id="flashPriceMain">29,90</strong>
+              <span class="flash-coupon-icon" aria-hidden="true">🎟️</span>
+            </div>
+            <s class="flash-original-price" id="flashOriginalPrice">R$ 179,00</s>
+          </div>
+        </div>
+        <div class="flash-timer-right">
+          <div class="flash-label">⚡ Oferta Relâmpago</div>
+          <div class="flash-countdown-wrap">
+            <span class="flash-termina">Termina em:</span>
+            <span class="flash-timer-digits" id="flashTimer">00:47:59:99</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOCO DE PARCELAMENTO, DESCONTO, TÍTULO, AVALIAÇÃO E FRETE -->
+      <section class="product-meta-section">
+        <div class="installment-row" id="installmentRow">
+          <span>💳 <strong id="installmentText">9x de R$ 7,54 sem juros</strong></span>
+          <span class="chevron-right">›</span>
+        </div>
+
+        <div class="max-discount-banner" id="maxDiscountBanner">
+          🎟️ Desconto máximo de R$ 228,43 aplicado
+        </div>
+
+        <div class="product-title-row">
+          <h1 class="product-title" id="productTitle">
+            Árvore De Natal Pinheiro Tradicional Luxo Cheia Decoração 2.10m 1800 Galhos LuvinCo
+          </h1>
+          <button type="button" id="bookmarkBtn" class="bookmark-btn" aria-label="Salvar produto">🔖</button>
+        </div>
+
+        <div class="rating-sold-row">
+          <span class="star-yellow">★</span>
+          <strong class="rating-score" id="ratingScore">4,9</strong>
+          <span class="rating-count" id="ratingCount">(236)</span>
+          <span class="divider-pipe">|</span>
+          <span class="sold-count" id="soldCount">3.471 vendidos</span>
+        </div>
+
+        <div class="shipping-card" id="shippingBox">
+          <div class="shipping-line-1">
+            <span class="truck-icon">🚚</span>
+            <span class="free-shipping-tag" id="freeShippingTag">Frete grátis</span>
+            <s class="shipping-strikethrough" id="shippingOriginalFee">R$ 26,60</s>
+          </div>
+          <div class="shipping-line-2">
+            <strong id="deliveryWindow">Receba até 30 de nov. – 2 de dez.</strong>
+            <span class="chevron-right">›</span>
+          </div>
+        </div>
+
+        <div class="variation-card" id="variationBox">
+          <div class="variation-left">
+            <span class="grid-icon">⊞</span>
+            <img id="variationThumb" src="assets/02.jpg" alt="2.10m · 1800 Galhos" class="variation-thumb" />
+            <span class="variation-text" id="variationLabel">Selecionado: 2.10m · 1800 Galhos</span>
+          </div>
+          <span class="chevron-right">›</span>
+        </div>
+
+        <div class="protection-card">
+          <div class="protection-header">
+            <span>🛡️ <strong class="protection-title">Proteção do cliente</strong></span>
+            <span class="chevron-right">›</span>
+          </div>
+          <ul class="protection-grid" id="protectionList"></ul>
+        </div>
+      </section>
+
+      <!-- VÍDEOS DE CRIADORES -->
+      <section class="creators-section">
+        <h2 class="section-heading" id="creatorsHeading">Vídeos de criadores (26)</h2>
+        <div class="creators-carousel" id="creatorsCarousel"></div>
+      </section>
+
+      <!-- AVALIAÇÕES DOS CLIENTES -->
+      <section id="section-reviews" class="reviews-section">
+        <div class="reviews-header-row">
+          <div class="reviews-summary-left">
+            <span class="star-yellow large-star">★</span>
+            <strong class="reviews-big-score" id="reviewsBigScore">4,9</strong>
+            <span class="reviews-heading-title" id="reviewsHeadingTitle">Avaliações dos clientes (236)</span>
+          </div>
+          <button type="button" class="see-more-link" id="seeMoreReviewsBtn">
+            <span class="info-circle">i</span> ver mais ›
+          </button>
+        </div>
+
+        <div class="review-photos-strip" id="reviewPhotosStrip"></div>
+        <div class="reviews-list" id="reviewsList"></div>
+      </section>
+
+      <!-- LOJA, MÉTRICAS E DESCRIÇÃO -->
+      <section id="section-description" class="store-description-section">
+        <div class="store-card">
+          <div class="store-top-row">
+            <div class="store-circle-logo" id="storeCircleLogo">ECO</div>
+            <div class="store-info-text">
+              <div class="store-name" id="storeName">Economize Brasil</div>
+              <div class="store-sold-sub" id="storeSoldBadge">20 mil vendido(a)</div>
+            </div>
+          </div>
+          <div class="store-stats-row">
+            <span id="storeStatLeft"><strong>100%</strong> responde em 24horas</span>
+            <span id="storeStatRight"><strong>100%</strong> envios pontuais</span>
+          </div>
+        </div>
+
+        <div class="about-product-block">
+          <h2 class="about-heading">Sobre este produto</h2>
+          <h3 class="sub-block-heading">Detalhes</h3>
+          <div class="tree-details-list" id="treeDetailsList">
+            <div class="tree-detail-item"><span class="tree-detail-k">Altura:</span><span class="tree-detail-v">2,10m (Árvore de Natal de 2.10m)</span></div>
+            <div class="tree-detail-item"><span class="tree-detail-k">Modelo:</span><span class="tree-detail-v">Árvore de Natal desmontável</span></div>
+            <div class="tree-detail-item"><span class="tree-detail-k">Montagem:</span><span class="tree-detail-v">Encaixe prático em seções, fácil de armar e guardar</span></div>
+            <div class="tree-detail-item"><span class="tree-detail-k">Galhos:</span><span class="tree-detail-v">Ramos firmes e cheios para abrir e modelar</span></div>
+            <div class="tree-detail-item"><span class="tree-detail-k">Base:</span><span class="tree-detail-v">Suporte estável para sala, quarto ou escritório</span></div>
+          </div>
+
+          <h3 class="sub-block-heading">Descrição</h3>
+          <div class="description-body" id="descriptionBody"></div>
+        </div>
+      </section>
+
+      <!-- BOTÃO FLUTUANTE SUBIR AO TOPO -->
+      <button type="button" id="scrollTopBtn" class="scroll-top-fab" aria-label="Voltar ao topo">↑</button>
+
+      <!-- BARRA INFERIOR FIXA (LOJA / CHAT / CARRINHO / COMPRAR AGORA) -->
+      <footer class="bottom-action-bar">
+        <button type="button" class="icon-action-btn" id="storeNavBtn">
+          <svg class="action-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#18191c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9.5L5.2 4.5h13.6L21 9.5" />
+            <path d="M4 9.5h16v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V9.5z" />
+            <path d="M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 2.5 2.5S14 10.9 14 9.5c0 1.4 1.1 2.5 2.5 2.5S19 10.9 19 9.5" />
+            <path d="M10 20.5v-5h4v5" />
+          </svg>
+          <span>Loja</span>
+        </button>
+        <button type="button" class="icon-action-btn" id="chatNavBtn">
+          <svg class="action-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#18191c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4.5c-4.7 0-8.5 3.3-8.5 7.4 0 1.8.7 3.5 2 4.9L4.5 20l3.7-1.2c1.2.5 2.5.8 3.8.8 4.7 0 8.5-3.3 8.5-7.4s-3.8-7.7-8.5-7.7z" />
+          </svg>
+          <span>Chat</span>
+        </button>
+        <button type="button" class="all-rev-cart-pill main-cart-plus-btn" id="addToCartBtn" aria-label="Adicionar ao carrinho">
+          <img src="assets/carrinho.jpg" alt="Adicionar ao carrinho" class="carrinho-btn-img" />
+        </button>
+        <button type="button" class="buy-now-btn main-buy-offer-btn" id="buyNowBtn">
+          <span class="buy-now-label">Compre</span>
+          <span class="buy-now-sub" id="mainBuyOfferSub">Oferta relâmpago R$ 29,90</span>
+        </button>
+      </footer>
+    </main>
+
+    <!-- VIEW 2: CHECKOUT / RESUMO DO PEDIDO -->
+    <section id="checkoutView" class="view" aria-label="Resumo do pedido">
+      <header class="checkout-topbar">
+        <button type="button" id="backToProductBtn" class="back-icon-btn" aria-label="Voltar">‹</button>
+        <div class="checkout-rating-pill">
+          <span class="star-yellow">★</span>
+          <div>
+            <div class="checkout-rating-title" id="checkoutRatingTitle">Ótima avaliação!</div>
+            <div class="checkout-rating-score" id="checkoutRatingScore">4,9/5,0</div>
+          </div>
+        </div>
+        <span class="topbar-spacer"></span>
+      </header>
+
+      <div class="address-bar" id="addressBar">
+        <span>📍 <strong>Endereço de envio</strong></span>
+        <button type="button" id="addAddressBtn" class="add-address-link">+ Adicionar endereço</button>
+      </div>
+      <div class="rainbow-dashed-divider"></div>
+
+      <div class="checkout-store-block">
+        <div class="checkout-store-header">
+          <strong id="checkoutStoreName">Economize Brasil</strong>
+          <button type="button" id="addNoteBtn" class="add-note-link">Adicionar nota ›</button>
+        </div>
+
+        <div class="checkout-item-row">
+          <img id="checkoutItemThumb" src="assets/02.jpg" alt="Produto" class="checkout-item-thumb" />
+          <div class="checkout-item-info">
+            <div class="checkout-item-title" id="checkoutItemTitle">Árvore De Natal Pinheiro Tradicional Luxo Cheia Decoração 2.10m...</div>
+            <div class="flash-mini-badge">
+              <span>⚡ Oferta Relâmpago</span>
+              <span class="flash-mini-timer" id="couponTimerBadge">22:35:17</span>
+            </div>
+            <div class="free-return-pill">✓ Devolução gratuita</div>
+
+            <div class="checkout-price-qty-row">
+              <div>
+                <div class="checkout-price-line">
+                  <strong class="checkout-item-price" id="checkoutUnitPrice">R$ 29,90</strong>
+                  <span>🎟️</span>
+                </div>
+                <div class="checkout-orig-line">
+                  <s>R$ 179,00</s>
+                  <span class="checkout-disc-pct">-83%</span>
+                </div>
+              </div>
+
+              <div class="qty-stepper">
+                <button type="button" id="qtyMinusBtn" aria-label="Diminuir quantidade">−</button>
+                <span id="qtyValue">1</span>
+                <button type="button" id="qtyPlusBtn" aria-label="Aumentar quantidade">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkout-delivery-row">
+          <span id="checkoutDeliveryText">Receba até 30 de nov. – 2 de dez.</span>
+          <div class="checkout-delivery-right">
+            <s>R$ 26,60</s>
+            <strong class="free-shipping-tag">Grátis</strong>
+            <span>🎟️</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="platform-discount-row">
+        <span>🎟️ <strong id="checkoutDiscountLabel">Desconto do TikTok Shop</strong></span>
+        <div class="platform-discount-right">
+          <span class="free-chip">Frete grátis</span>
+          <strong class="discount-negative" id="checkoutDiscountAmount">- R$ 258,43</strong>
+          <span class="chevron-right">›</span>
+        </div>
+      </div>
+
+
+      <!-- OPCOES DE ENTREGA -->
+      <section class="delivery-options-section" id="deliveryOptionsSection">
+        <h2 class="delivery-options-title">Opções de entrega</h2>
+        <div class="delivery-option-card selected" data-delivery="free">
+          <div class="delivery-opt-left">
+            <span class="delivery-radio checked"></span>
+            <div>
+              <div class="delivery-opt-name">Frete grátis · Loggi</div>
+              <div class="delivery-opt-sub" id="deliveryOptSubFree">4 a 8 dias úteis · entrega em até 6 dias</div>
+            </div>
+          </div>
+          <div class="delivery-opt-right">
+            <s>R$ 26,60</s>
+            <strong>Grátis</strong>
+          </div>
+        </div>
+        <div class="delivery-option-card" data-delivery="fast">
+          <div class="delivery-opt-left">
+            <span class="delivery-radio"></span>
+            <div>
+              <div class="delivery-opt-name">Entrega rápida</div>
+              <div class="delivery-opt-sub">3 a 6 dias úteis · envio prioritário</div>
+            </div>
+          </div>
+          <div class="delivery-opt-right">
+            <strong>R$ 9,90</strong>
+          </div>
+        </div>
+        <div class="delivery-option-card" data-delivery="express">
+          <div class="delivery-opt-left">
+            <span class="delivery-radio"></span>
+            <div>
+              <div class="delivery-opt-name">Entrega expressa</div>
+              <div class="delivery-opt-sub">2 a 5 dias úteis · despacho imediato</div>
+            </div>
+          </div>
+          <div class="delivery-opt-right">
+            <strong>R$ 17,50</strong>
+          </div>
+        </div>
+      </section>
+      <!-- UPSELLS: APROVEITE E LEVE JUNTO -->
+      <section class="upsells-section">
+        <div class="upsells-header">
+          <h2>Aproveite e leve junto</h2>
+          <span class="only-order-badge">Só neste pedido</span>
+        </div>
+        <p class="upsells-sub">Toque para adicionar. Vai na mesma entrega, com frete grátis.</p>
+        <div class="upsells-list" id="upsellsList"></div>
+      </section>
+
+      <!-- RESUMO DO PEDIDO -->
+      <section class="order-summary-section">
+        <h2>Resumo do pedido</h2>
+        <div class="summary-line">
+          <span>Subtotal do produto ⌄</span>
+          <strong id="summarySubtotal">R$ 29,90</strong>
+        </div>
+        <div class="summary-line muted">
+          <span>Preço original</span>
+          <span id="summaryOriginalPrice">R$ 179,00</span>
+        </div>
+        <div class="summary-line muted">
+          <span>Desconto no produto</span>
+          <span class="discount-negative" id="summaryProductDiscount">- R$ 258,43</span>
+        </div>
+        <div class="summary-line">
+          <span>Subtotal do envio ⌄</span>
+          <strong>R$ 0,00</strong>
+        </div>
+        <div class="summary-line muted">
+          <span>Taxa de envio</span>
+          <span>R$ 26,60</span>
+        </div>
+        <div class="summary-line muted">
+          <span>Desconto de envio</span>
+          <span class="discount-negative">- R$ 26,60</span>
+        </div>
+        <div class="summary-total-row">
+          <div>
+            <strong>Total</strong>
+            <div class="tax-note">Impostos inclusos</div>
+          </div>
+          <strong class="summary-total-amount" id="summaryTotalAmount">R$ 29,90</strong>
+        </div>
+      </section>
+
+      <!-- FORMA DE PAGAMENTO -->
+      <section class="payment-method-section">
+        <h2>Forma de pagamento</h2>
+        <label class="pix-option-card active">
+          <div class="pix-option-left">
+            <span class="pix-diamond">❖</span>
+            <div>
+              <div class="pix-option-title">Pix</div>
+              <div class="pix-option-sub">Pagamento instantâneo · Aprovação em segundos</div>
+            </div>
+          </div>
+          <span class="radio-selected" aria-hidden="true"></span>
+        </label>
+
+        <p class="legal-consent-text">
+          Ao fazer um pedido, você concorda com <strong>Termos de uso e venda</strong> e reconhece que leu e concordou com a <strong>Política de privacidade</strong>.
+        </p>
+      </section>
+
+      <!-- FAIXA DE ECONOMIA + BOTÃO FAZER PEDIDO -->
+      <div class="savings-banner" id="savingsBanner">
+        ☺ Você está economizando <strong id="savingsValue">R$ 285,03</strong> nesse pedido.
+      </div>
+
+      <footer class="checkout-footer">
+        <div class="checkout-footer-summary">
+          <span id="footerItemCount">Total (1 item)</span>
+          <strong class="footer-total-price" id="footerTotalPrice">R$ 29,90</strong>
+        </div>
+        <button type="button" id="placeOrderBtn" class="place-order-btn">
+          <span class="place-order-title">Fazer pedido</span>
+          <span class="place-order-sub">O cupom expira em <span id="footerCouponTimer">22:35:17</span></span>
+        </button>
+      </footer>
+    </section>
+
+
+    <!-- VIEW 2B: ADICIONAR O NOVO ENDERECO -->
+    <section id="addressView" class="view" aria-label="Adicionar o novo endereço">
+      <header class="checkout-topbar addr-topbar">
+        <button type="button" id="backFromAddressBtn" class="back-icon-btn" aria-label="Voltar">‹</button>
+        <h1 class="addr-page-title">Adicionar o novo<br />endereço</h1>
+        <span class="topbar-spacer"></span>
+      </header>
+
+      <form id="addressForm" class="addr-form" novalidate>
+        <div class="addr-group-label">Informações de contato</div>
+
+        <div class="addr-field-box">
+          <input type="text" id="addrFullName" class="addr-input" placeholder="Nome completo" autocomplete="name" required />
+          <div class="addr-field-hint" id="addrNameHint"></div>
+        </div>
+
+        <div class="addr-field-box addr-phone-row">
+          <span class="addr-ddi">BR <strong>+55</strong></span>
+          <input type="tel" id="addrPhone" class="addr-input" placeholder="Número de telefone" inputmode="numeric" maxlength="15" required />
+        </div>
+
+        <div class="addr-field-box">
+          <input type="email" id="addrEmail" class="addr-input" placeholder="Email" autocomplete="email" required />
+        </div>
+
+        <div class="addr-group-label">Informações de endereço</div>
+
+        <div class="addr-field-box">
+          <input type="text" id="addrCep" class="addr-input" placeholder="CEP/Código postal" inputmode="numeric" maxlength="9" required />
+        </div>
+
+        <div class="addr-split-row">
+          <div class="addr-field-box addr-half">
+            <select id="addrUf" class="addr-select" required>
+              <option value="" disabled selected>Estado/UF</option>
+              <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option>
+              <option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option>
+              <option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option>
+              <option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
+              <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option>
+              <option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option>
+              <option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option>
+              <option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
+              <option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
+            </select>
+          </div>
+          <div class="addr-field-box addr-half">
+            <input type="text" id="addrCity" class="addr-input" placeholder="Cidade" required />
+          </div>
+        </div>
+
+        <div class="addr-field-box">
+          <input type="text" id="addrDistrict" class="addr-input" placeholder="Bairro/Distrito" required />
+        </div>
+
+        <div class="addr-field-box">
+          <input type="text" id="addrStreet" class="addr-input" placeholder="Endereço" required />
+        </div>
+
+        <div class="addr-field-box">
+          <input type="text" id="addrNumber" class="addr-input" placeholder='Nº da residência. Use "s/n" se nenhum' required />
+        </div>
+
+        <div class="addr-field-box">
+          <input type="text" id="addrComplement" class="addr-input" placeholder="Apartamento, bloco, unidade etc. (opcional)" />
+        </div>
+
+        <div class="addr-group-label">Informações fiscais</div>
+
+        <div class="addr-field-box addr-cpf-block">
+          <label for="addrCpf" class="addr-cpf-label">CPF</label>
+          <input type="text" id="addrCpf" class="addr-input addr-cpf-input" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" required />
+          <div class="addr-cpf-status" id="addrCpfStatus">O CPF será usado para emitir faturas.</div>
+        </div>
+
+        <div class="addr-group-label">Configurações</div>
+
+        <div class="addr-default-row">
+          <span>Definir como padrão</span>
+          <label class="addr-switch">
+            <input type="checkbox" id="addrDefaultSwitch" checked />
+            <span class="addr-slider"></span>
+          </label>
+        </div>
+
+        <p class="addr-privacy-note">
+          Leia a <strong>Política de privacidade</strong> para saber mais sobre como usamos suas informações pessoais.
+        </p>
+
+        <div class="addr-save-footer">
+          <button type="submit" id="saveAddressBtn" class="addr-save-btn" disabled>Salvar</button>
+        </div>
+      </form>
+    </section>
+    <!-- VIEW 3: TELA CÓDIGO DO PAGAMENTO PIX -->
+    <section id="pixView" class="view" aria-label="Código do pagamento">
+      <header class="pix-topbar">
+        <button type="button" id="backToCheckoutBtn" class="back-icon-btn" aria-label="Voltar">‹</button>
+        <h1 class="pix-topbar-title">Código do pagamento</h1>
+        <span class="topbar-spacer"></span>
+      </header>
+
+      <div class="pix-status-header">
+        <div>
+          <h2 class="pix-awaiting-title">Aguardando o<br />pagamento</h2>
+          <div class="pix-amount-big" id="pixAmountBig">R$ 29,90</div>
+          <div class="pix-expire-row">
+            <span>Vence em:</span>
+            <span class="pix-expire-pill">🕒 <span id="pixCountdown">00:09:53</span></span>
+          </div>
+          <div class="pix-deadline-text" id="pixDeadlineText">Prazo 29 de nov. de 2026, 01:36</div>
+        </div>
+        <div class="pix-clock-circle" aria-hidden="true">🕒</div>
+      </div>
+
+      <div class="pix-code-card">
+        <div class="pix-card-brand">
+          <span class="pix-diamond">❖</span>
+          <strong>PIX</strong>
+        </div>
+        <div class="pix-code-preview" id="pixCodeShort">00020101021226820014br.gov...</div>
+        <button type="button" id="copyPixBtn" class="copy-pix-btn">
+          <span>📋</span>
+          <span id="copyPixLabel">Copiar</span>
+        </button>
+      </div>
+
+      <section class="pix-instructions">
+        <h3>Como fazer pagamentos com PIX?</h3>
+        <p id="pixInstructionsText">
+          Copie o código de pagamento acima, selecione Pix no seu app de internet ou de banco e cole o código.
+        </p>
+      </section>
+
+      <div class="pix-bottom-area">
+        <button type="button" id="viewOrderBtn" class="view-order-btn">Ver pedido</button>
+      </div>
+    </section>
+  </div>
+    <!-- VIEW 4: TODAS AS AVALIACOES -->
+    <section id="allReviewsView" class="view" aria-label="Avaliações">
+      <header class="checkout-topbar all-rev-topbar">
+        <button type="button" id="backFromAllReviewsBtn" class="back-icon-btn" aria-label="Voltar">‹</button>
+        <div class="all-rev-header-title">
+          <span class="star-yellow">★</span>
+          <strong id="allReviewsHeaderScore">4,9</strong>
+          <span id="allReviewsHeaderText">Avaliações (236)</span>
+        </div>
+        <span class="topbar-spacer"></span>
+      </header>
+
+      <div class="all-rev-filters-bar">
+        <div class="all-rev-chip-row">
+          <span class="all-rev-pill-chip">Avaliações de acompanhamento (1)</span>
+        </div>
+        <div class="all-rev-authentic-row">
+          <span>Avaliações autênticas de clientes reais <span class="info-circle">i</span></span>
+          <span class="all-rev-sort">Mais recentes 🕒</span>
+        </div>
+      </div>
+
+      <div class="all-reviews-wrap" id="allReviewsList"></div>
+
+      <footer class="bottom-action-bar all-rev-bottom-bar">
+        <button type="button" class="icon-action-btn" id="allRevStoreBtn">
+          <svg class="action-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#18191c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9.5L5.2 4.5h13.6L21 9.5" />
+            <path d="M4 9.5h16v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V9.5z" />
+            <path d="M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 2.5 2.5S14 10.9 14 9.5c0 1.4 1.1 2.5 2.5 2.5S19 10.9 19 9.5" />
+            <path d="M10 20.5v-5h4v5" />
+          </svg>
+          <span>Loja</span>
+        </button>
+        <button type="button" class="icon-action-btn" id="allRevChatBtn">
+          <svg class="action-svg-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#18191c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4.5c-4.7 0-8.5 3.3-8.5 7.4 0 1.8.7 3.5 2 4.9L4.5 20l3.7-1.2c1.2.5 2.5.8 3.8.8 4.7 0 8.5-3.3 8.5-7.4s-3.8-7.7-8.5-7.7z" />
+          </svg>
+          <span>Chat</span>
+        </button>
+        <button type="button" class="all-rev-cart-pill" id="allRevCartBtn" aria-label="Adicionar ao carrinho">
+          <img src="assets/carrinho.jpg" alt="Adicionar ao carrinho" class="carrinho-btn-img" />
+        </button>
+        <button type="button" class="buy-now-btn" id="allRevBuyBtn">
+          <span class="buy-now-label">Compre</span>
+          <span class="buy-now-sub" id="allRevBuySub">Oferta relâmpago R$ 29,90</span>
+        </button>
+      </footer>
+    </section>
+    </div>
+
+
+
+  <script src="data/storeData.js"></script>
+  <script src="js/app.js"></script>
+<!-- MOTOR_ENDERECO_DIRETO_START -->
+<script>
+(function () {
+  var enderecoSalvo = null;
+
+  function soDigitos(v) {
+    return String(v || "").replace(/\D+/g, "");
+  }
+
+  function validarCPF(v) {
+    var d = soDigitos(v);
+    if (d.length !== 11) return false;
+    if (/^(\d)\1{10}$/.test(d)) return false;
+
+    var soma = 0;
+    for (var i = 0; i < 9; i++) {
+      soma += parseInt(d.charAt(i), 10) * (10 - i);
+    }
+    var resto = (soma * 10) % 11;
+    if (resto === 10 || resto === 11) resto = 0;
+    if (resto !== parseInt(d.charAt(9), 10)) return false;
+
+    soma = 0;
+    for (var j = 0; j < 10; j++) {
+      soma += parseInt(d.charAt(j), 10) * (11 - j);
+    }
+    resto = (soma * 10) % 11;
+    if (resto === 10 || resto === 11) resto = 0;
+    if (resto !== parseInt(d.charAt(10), 10)) return false;
+
+    return true;
+  }
+
+  function maskCPF(v) {
+    var d = soDigitos(v).slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return d.slice(0, 3) + "." + d.slice(3);
+    if (d.length <= 9) return d.slice(0, 3) + "." + d.slice(3, 6) + "." + d.slice(6);
+    return d.slice(0, 3) + "." + d.slice(3, 6) + "." + d.slice(6, 9) + "-" + d.slice(9);
+  }
+
+  function maskFone(v) {
+    var d = soDigitos(v).slice(0, 11);
+    if (d.length <= 2) return d;
+    if (d.length <= 7) return "(" + d.slice(0, 2) + ") " + d.slice(2);
+    return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7);
+  }
+
+  function maskCEP(v) {
+    var d = soDigitos(v).slice(0, 8);
+    if (d.length <= 5) return d;
+    return d.slice(0, 5) + "-" + d.slice(5);
+  }
+
+  function temNomeSobrenome(v) {
+    var partes = String(v || "").trim().split(/\s+/).filter(function (p) { return p.length >= 2; });
+    return partes.length >= 2;
+  }
+
+  function irParaView(id) {
+    document.querySelectorAll(".view").forEach(function (el) {
+      el.classList.remove("active");
+      el.style.display = "none";
+    });
+    var alvo = document.getElementById(id);
+    if (alvo) {
+      alvo.classList.add("active");
+      alvo.style.display = "block";
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function buscarCEPViaCEP(cepLimpo) {
+    if (cepLimpo.length !== 8) return;
+    fetch("https://viacep.com.br/ws/" + cepLimpo + "/json/")
+      .then(function (r) { return r.json(); })
+      .then(function (dados) {
+        if (!dados || dados.erro) return;
+        var ufEl = document.getElementById("addrUf");
+        var cidadeEl = document.getElementById("addrCity");
+        var bairroEl = document.getElementById("addrDistrict");
+        var ruaEl = document.getElementById("addrStreet");
+        if (ufEl && dados.uf) ufEl.value = dados.uf;
+        if (cidadeEl && dados.localidade) cidadeEl.value = dados.localidade;
+        if (bairroEl && dados.bairro) bairroEl.value = dados.bairro;
+        if (ruaEl && dados.logradouro) ruaEl.value = dados.logradouro;
+        validarTudo();
+      })
+      .catch(function () {});
+  }
+
+  function validarTudo() {
+    var nomeEl = document.getElementById("addrFullName");
+    var hintEl = document.getElementById("addrNameHint");
+    var telEl = document.getElementById("addrPhone");
+    var emailEl = document.getElementById("addrEmail");
+    var cepEl = document.getElementById("addrCep");
+    var ufEl = document.getElementById("addrUf");
+    var cidadeEl = document.getElementById("addrCity");
+    var bairroEl = document.getElementById("addrDistrict");
+    var ruaEl = document.getElementById("addrStreet");
+    var numEl = document.getElementById("addrNumber");
+    var cpfEl = document.getElementById("addrCpf");
+    var cpfMsgEl = document.getElementById("addrCpfStatus");
+    var btnSalvar = document.getElementById("saveAddressBtn");
+
+    if (!nomeEl || !cpfEl || !btnSalvar) return;
+
+    var nomeOk = temNomeSobrenome(nomeEl.value);
+    if (hintEl) {
+      if (!nomeEl.value.trim()) {
+        hintEl.textContent = "";
+      } else if (!nomeOk) {
+        hintEl.textContent = "Digite nome e sobrenome (com espaço).";
+        hintEl.style.color = "#dc2626";
+        hintEl.style.fontWeight = "700";
+      } else {
+        hintEl.textContent = "";
+      }
+    }
+
+    var cpfDig = soDigitos(cpfEl.value);
+    var cpfOk = validarCPF(cpfDig);
+    if (cpfDig.length === 0) {
+      cpfEl.style.color = "#141416";
+      if (cpfMsgEl) {
+        cpfMsgEl.textContent = "O CPF será usado para emitir faturas.";
+        cpfMsgEl.style.color = "#6b7280";
+        cpfMsgEl.style.fontWeight = "400";
+      }
+    } else if (!cpfOk) {
+      cpfEl.style.color = "#dc2626";
+      if (cpfMsgEl) {
+        cpfMsgEl.textContent = "CPF inválido. Confira os 11 dígitos.";
+        cpfMsgEl.style.color = "#dc2626";
+        cpfMsgEl.style.fontWeight = "700";
+      }
+    } else {
+      cpfEl.style.color = "#141416";
+      if (cpfMsgEl) {
+        cpfMsgEl.textContent = "O CPF será usado para emitir faturas.";
+        cpfMsgEl.style.color = "#6b7280";
+        cpfMsgEl.style.fontWeight = "400";
+      }
+    }
+
+    var telOk = soDigitos(telEl ? telEl.value : "").length >= 10;
+    var emailVal = (emailEl ? emailEl.value : "").trim();
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal);
+    var cepOk = soDigitos(cepEl ? cepEl.value : "").length === 8;
+    var ufOk = Boolean(ufEl && ufEl.value);
+    var cidadeOk = Boolean(cidadeEl && cidadeEl.value.trim().length >= 2);
+    var bairroOk = Boolean(bairroEl && bairroEl.value.trim().length >= 2);
+    var ruaOk = Boolean(ruaEl && ruaEl.value.trim().length >= 2);
+    var numOk = Boolean(numEl && numEl.value.trim().length >= 1);
+
+    var ok = nomeOk && telOk && emailOk && cepOk && ufOk && cidadeOk && bairroOk && ruaOk && numOk && cpfOk;
+    btnSalvar.disabled = !ok;
+    btnSalvar.style.background = ok ? "#ff2b55" : "#f9b8c6";
+    btnSalvar.style.cursor = ok ? "pointer" : "not-allowed";
+  }
+
+  function renderEnderecoNoCheckout() {
+    if (!enderecoSalvo) return;
+    var bar = document.getElementById("addressBar");
+    if (!bar) return;
+    var dFone = soDigitos(enderecoSalvo.phone);
+    var foneMask = dFone.length >= 4 ? "(+55)" + dFone.slice(0, 2) + "*********" + dFone.slice(-2) : enderecoSalvo.phone;
+    var comp = enderecoSalvo.complement ? ", " + enderecoSalvo.complement : "";
+    bar.innerHTML =
+      '<div class="addr-filled-card" id="openEditAddressCard" style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%;cursor:pointer;">' +
+        '<span>📍</span>' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:14px;font-weight:800;color:#141416;">' + enderecoSalvo.fullName + ", " + foneMask + '</div>' +
+          '<div style="font-size:12.5px;color:#4b5563;margin-top:2px;">' +
+            enderecoSalvo.street + ", " + enderecoSalvo.number + comp + ", " + enderecoSalvo.district + ", " + enderecoSalvo.city + ", " + enderecoSalvo.uf + ", " + enderecoSalvo.cep +
+          '</div>' +
+        '</div>' +
+        '<span class="chevron-right">›</span>' +
+      '</div>';
+
+    document.querySelectorAll(".delivery-option-card").forEach(function (c) {
+      var free = c.getAttribute("data-delivery") === "free";
+      c.classList.toggle("selected", free);
+      var r = c.querySelector(".delivery-radio");
+      if (r) r.classList.toggle("checked", free);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var telEl = document.getElementById("addrPhone");
+    var cepEl = document.getElementById("addrCep");
+    var cpfEl = document.getElementById("addrCpf");
+    var formEl = document.getElementById("addressForm");
+    var backBtn = document.getElementById("backFromAddressBtn");
+
+    if (telEl) {
+      telEl.addEventListener("input", function () {
+        telEl.value = maskFone(telEl.value);
+        validarTudo();
+      });
+    }
+    if (cepEl) {
+      cepEl.addEventListener("input", function () {
+        cepEl.value = maskCEP(cepEl.value);
+        var limpo = soDigitos(cepEl.value);
+        if (limpo.length === 8) buscarCEPViaCEP(limpo);
+        validarTudo();
+      });
+    }
+    if (cpfEl) {
+      cpfEl.addEventListener("input", function () {
+        cpfEl.value = maskCPF(cpfEl.value);
+        validarTudo();
+      });
+    }
+
+    ["addrFullName", "addrEmail", "addrUf", "addrCity", "addrDistrict", "addrStreet", "addrNumber"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", validarTudo);
+        el.addEventListener("change", validarTudo);
+      }
+    });
+
+    if (backBtn) {
+      backBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        irParaView("checkoutView");
+      });
+    }
+
+    if (formEl) {
+      formEl.addEventListener("submit", function (e) {
+        e.preventDefault();
+        validarTudo();
+        var btnSalvar = document.getElementById("saveAddressBtn");
+        if (!btnSalvar || btnSalvar.disabled) return;
+
+        enderecoSalvo = {
+          fullName: document.getElementById("addrFullName").value.trim(),
+          phone: soDigitos(document.getElementById("addrPhone").value),
+          email: document.getElementById("addrEmail").value.trim(),
+          cep: maskCEP(document.getElementById("addrCep").value),
+          uf: document.getElementById("addrUf").value,
+          city: document.getElementById("addrCity").value.trim(),
+          district: document.getElementById("addrDistrict").value.trim(),
+          street: document.getElementById("addrStreet").value.trim(),
+          number: document.getElementById("addrNumber").value.trim(),
+          complement: document.getElementById("addrComplement") ? document.getElementById("addrComplement").value.trim() : "",
+          cpf: soDigitos(document.getElementById("addrCpf").value)
+        };
+
+        renderEnderecoNoCheckout();
+        irParaView("checkoutView");
+      });
+    }
+
+    window.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (!t) return;
+      if (t.closest("#addAddressBtn, #openEditAddressCard, #addressBar")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        validarTudo();
+        irParaView("addressView");
+        return;
+      }
+      if (t.closest("#placeOrderBtn") && !enderecoSalvo) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        validarTudo();
+        irParaView("addressView");
+      }
+    }, true);
+
+    validarTudo();
+  });
+})();
+</script>
+<!-- MOTOR_ENDERECO_DIRETO_END -->
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
