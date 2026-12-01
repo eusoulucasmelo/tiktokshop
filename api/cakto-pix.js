@@ -1,108 +1,126 @@
-﻿export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+﻿import crypto from "crypto";
+
+const API_BASE = "https://api.cakto.com.br";
+
+async function getAccessToken() {
+  const clientId = (process.env.CAKTO_CLIENT_ID || "").trim();
+  const clientSecret = (process.env.CAKTO_CLIENT_SECRET || "").trim();
+
+  const params = new URLSearchParams();
+  params.append("client_id", clientId);
+  params.append("client_secret", clientSecret);
+  params.append("grant_type", "client_credentials");
+
+  const res = await fetch(`${API_BASE}/public_api/token/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: params.toString()
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.access_token) {
+    return { ok: false, error: json };
+  }
+  return { ok: true, token: json.access_token };
+}
+
+async function resolveOfferId(token, targetPrice) {
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json"
+  };
+
+  const offersRes = await fetch(`${API_BASE}/public_api/offers/`, { headers });
+  const offersJson = await offersRes.json().catch(() => ({}));
+  const list = Array.isArray(offersJson) ? offersJson : (offersJson.results || []);
+  const offer = list[0];
+  if (!offer || !offer.id) return null;
+
+  if (targetPrice > 0 && Number(offer.price) !== Number(targetPrice)) {
+    await fetch(`${API_BASE}/public_api/offers/${offer.id}/`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify({ price: Number(targetPrice.toFixed(2)) })
+    }).catch(() => null);
   }
 
-  const clientId = process.env.CAKTO_CLIENT_ID || "MDPWWGgB93N4IL7DzV3Ja57vh3rtyKl1j863dNlS";
-  const clientSecret = process.env.CAKTO_CLIENT_SECRET || "xVCS2zGU6KnU4kj4VX4GwDQKsoOGgLXjOFiETlqVGuROc5BHAr4ixrwUwgcAJGYLkvNRC87ttEwh2FVNearwyFJX383WPFv0d4hIx1wlL6zS4IuD6mB0p9nYxIzkKzba";
+  return offer.id;
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
+  }
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const amount = Number(body.amount || 29.90);
+    const amount = Number(body.amount || 0);
     const customer = body.customer || {};
 
-    const tokenResp = await fetch("https://api.cakto.com.br/public_api/token/", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: `client_id=${encodeURIComponent(clientId)}&client_secret=${encodeURIComponent(clientSecret)}`
-    });
+    const auth = await getAccessToken();
+    if (!auth.ok) {
+      return res.status(401).json({ ok: false, hasToken: false, tokenError: auth.error });
+    }
 
-    const tokenData = await tokenResp.json().catch(() => ({}));
-    const accessToken = tokenData.access_token || "";
-
-    if (!accessToken) {
-      return res.status(200).json({
+    const offerId = body.offerId || (await resolveOfferId(auth.token, amount));
+    if (!offerId) {
+      return res.status(400).json({
         ok: false,
-        hasToken: false,
-        tokenError: tokenData
+        hasToken: true,
+        error: "Nenhuma oferta encontrada na conta Cakto."
       });
     }
 
-    const chargeUrls = [
-      "https://api.cakto.com.br/public_api/payments/pix/",
-      "https://api.cakto.com.br/public_api/payments/",
-      "https://api.cakto.com.br/public_api/charges/",
-      "https://api.cakto.com.br/public_api/orders/"
-    ];
+    const cleanDoc = String(customer.docNumber || customer.cpf || "12345678909").replace(/\D/g, "");
+    const cleanPhone = String(customer.phone || "5534999999999").replace(/\D/g, "");
+    const fullPhone = cleanPhone.startsWith("55") ? cleanPhone : `55${cleanPhone}`;
 
     const payload = {
-      payment_method: "pix",
-      method: "pix",
-      amount: Number(amount.toFixed(2)),
-      value: Number(amount.toFixed(2)),
+      paymentMethod: "pix",
       customer: {
-        name: customer.fullName || "Cliente Loja",
-        email: customer.email || "cliente@loja.com",
-        phone: customer.phone || "",
-        cpf: customer.cpf || ""
+        name: customer.name || "Cliente Loja",
+        email: customer.email || "cliente@economizebrasil.com",
+        phone: fullPhone,
+        fingerprint: `fp_${crypto.randomUUID()}`,
+        docType: cleanDoc.length > 11 ? "cnpj" : "cpf",
+        docNumber: cleanDoc
       },
-      description: body.itemsSummary || "Pedido Economize Brasil"
+      items: [{ offerId, quantity: 1, offerType: "main" }]
     };
 
-    const debugErrors = [];
-    for (const endpoint of chargeUrls) {
-      try {
-        const resp = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${accessToken}`
-          },
-          body: JSON.stringify(payload)
-        });
+    const payRes = await fetch(`${API_BASE}/public_api/payments/`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${auth.token}`,
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": crypto.randomUUID()
+      },
+      body: JSON.stringify(payload)
+    });
 
-        const text = await resp.text();
-        let data = {};
-        try { data = JSON.parse(text); } catch (_) {}
-
-        if (resp.ok && data) {
-          const pixCode =
-            data.pix_code ||
-            data.pixCopiaECola ||
-            data.br_code ||
-            data.copia_e_cola ||
-            data.emv ||
-            data.qr_code_text ||
-            data.qrcode ||
-            (data.pix && (data.pix.code || data.pix.copy_paste || data.pix.emv || data.pix.qr_code || data.pix.qrcode)) ||
-            (data.payment && (data.payment.pix_code || data.payment.br_code || data.payment.emv)) ||
-            (data.data && (data.data.pix_code || data.data.pixCopiaECola || data.data.copia_e_cola)) ||
-            "";
-
-          if (pixCode) {
-            return res.status(200).json({
-              ok: true,
-              pixCode,
-              endpointUsed: endpoint,
-              raw: data
-            });
-          }
-        }
-        debugErrors.push({ endpoint, status: resp.status, body: data || text.slice(0, 300) });
-      } catch (e) {
-        debugErrors.push({ endpoint, error: e.message });
-      }
+    const payJson = await payRes.json().catch(() => ({}));
+    if (!payRes.ok) {
+      return res.status(payRes.status).json({
+        ok: false,
+        hasToken: true,
+        status: payRes.status,
+        caktoError: payJson
+      });
     }
 
+    const pixCode = payJson.pix && payJson.pix.qrCode ? payJson.pix.qrCode : "";
     return res.status(200).json({
-      ok: false,
-      hasToken: true,
-      debugErrors
+      ok: true,
+      orderId: payJson.id,
+      refId: payJson.refId,
+      amount: payJson.amount,
+      pixCode,
+      expirationDate: payJson.pix ? payJson.pix.expirationDate : null,
+      raw: payJson
     });
   } catch (err) {
     return res.status(500).json({
       ok: false,
-      error: err && err.message ? err.message : "Erro interno na funcao Cakto"
+      error: err && err.message ? err.message : "Erro interno ao gerar PIX"
     });
   }
 }
