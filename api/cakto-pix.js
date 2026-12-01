@@ -131,7 +131,7 @@ async function resolveOfferSelection(token, targetSiteAmount) {
     const items = Array.from(grouped.values()).map((g, idx) => ({
       offerId: g.offerId,
       quantity: g.quantity,
-      offerType: idx === 0 ? "main" : "bump"
+      offerType: "main"
     }));
 
     return {
@@ -250,3 +250,4 @@ export default async function handler(req, res) {
     });
   }
 }
+
