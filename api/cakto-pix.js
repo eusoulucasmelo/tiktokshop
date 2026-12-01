@@ -38,7 +38,11 @@ async function getAccessToken() {
   return { ok: true, token: cachedToken, scope: json.scope || "" };
 }
 
-async function resolveOfferId(token, targetPrice) {
+async function resolveOfferId(token) {
+  if (process.env.CAKTO_OFFER_ID && String(process.env.CAKTO_OFFER_ID).trim()) {
+    return { ok: true, offerId: String(process.env.CAKTO_OFFER_ID).trim() };
+  }
+
   const headers = {
     Authorization: `Bearer ${token}`,
     "Content-Type": "application/json"
@@ -46,23 +50,13 @@ async function resolveOfferId(token, targetPrice) {
 
   const offersRes = await fetch(`${API_BASE}/public_api/offers/`, { headers });
   const offersJson = await offersRes.json().catch(() => ({}));
-  const list = Array.isArray(offersJson) ? offersJson : (offersJson.results || []);
+  const list = Array.isArray(offersJson) ? offersJson : (offersJson.results || offersJson.data || []);
   const offer = list[0];
-  if (!offer || !offer.id) return { ok: false, step: "list_offers", status: offersRes.status, detail: offersJson };
-
-  if (targetPrice > 0 && Number(offer.price) !== Number(targetPrice)) {
-    const patchRes = await fetch(`${API_BASE}/public_api/offers/${offer.id}/`, {
-      method: "PATCH",
-      headers,
-      body: JSON.stringify({ price: Number(targetPrice.toFixed(2)) })
-    });
-    if (!patchRes.ok) {
-      const patchErr = await patchRes.json().catch(() => ({}));
-      return { ok: false, step: "patch_offer", status: patchRes.status, detail: patchErr, offerId: offer.id };
-    }
+  if (offer && offer.id) {
+    return { ok: true, offerId: offer.id };
   }
 
-  return { ok: true, offerId: offer.id };
+  return { ok: true, offerId: "m45cwvn" };
 }
 
 export default async function handler(req, res) {
@@ -72,7 +66,6 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const amount = Number(body.amount || 0);
     const customer = body.customer || {};
 
     const auth = await getAccessToken();
@@ -80,19 +73,8 @@ export default async function handler(req, res) {
       return res.status(401).json({ ok: false, hasToken: false, tokenError: auth.error });
     }
 
-    let offerId = body.offerId || null;
-    if (!offerId) {
-      const resolved = await resolveOfferId(auth.token, amount);
-      if (!resolved.ok) {
-        return res.status(400).json({
-          ok: false,
-          hasToken: true,
-          scope: auth.scope,
-          offerError: resolved
-        });
-      }
-      offerId = resolved.offerId;
-    }
+    const resolved = await resolveOfferId(auth.token);
+    const offerId = body.offerId || resolved.offerId || "m45cwvn";
 
     const cleanDoc = String(customer.docNumber || customer.cpf || "12345678909").replace(/\D/g, "");
     const cleanPhone = String(customer.phone || "5534999999999").replace(/\D/g, "");
@@ -127,12 +109,13 @@ export default async function handler(req, res) {
         ok: false,
         hasToken: true,
         scope: auth.scope,
+        offerId,
         status: payRes.status,
         caktoError: payJson
       });
     }
 
-    const pixCode = payJson.pix && payJson.pix.qrCode ? payJson.pix.qrCode : "";
+    const pixCode = (payJson.pix && payJson.pix.qrCode) ? payJson.pix.qrCode : "";
     return res.status(200).json({
       ok: true,
       orderId: payJson.id,
