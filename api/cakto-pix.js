@@ -1,6 +1,7 @@
 ﻿import crypto from "crypto";
 
 const API_BASE = "https://api.cakto.com.br";
+const CAKTO_FEE = 0.99;
 let cachedToken = null;
 let cachedTokenExpiresAt = 0;
 
@@ -59,7 +60,12 @@ async function listAllOffers(token) {
   return all;
 }
 
-async function resolveOfferByAmount(token, targetPrice) {
+function getEffectiveSitePrice(offerPrice) {
+  const p = Number(offerPrice || 0);
+  return Number((p + CAKTO_FEE).toFixed(2));
+}
+
+async function resolveOfferSelection(token, targetSiteAmount) {
   const offers = await listAllOffers(token);
   if (!offers.length) {
     return { ok: false, error: "Nenhuma oferta encontrada na conta Cakto." };
@@ -71,26 +77,72 @@ async function resolveOfferByAmount(token, targetPrice) {
   });
   const pool = activeOffers.length ? activeOffers : offers;
 
-  if (targetPrice > 0) {
-    const exact = pool.find((o) => Math.abs(Number(o.price || 0) - targetPrice) < 0.05);
-    if (exact && exact.id) {
-      return { ok: true, offerId: exact.id, matchedPrice: Number(exact.price), exact: true };
+  // 1) Procura oferta onde o preco na Cakto + 0,99 bate com o valor do site
+  for (const o of pool) {
+    const rawPrice = Number(o.price || 0);
+    const sitePrice = getEffectiveSitePrice(rawPrice);
+    if (Math.abs(sitePrice - targetSiteAmount) < 0.05 || Math.abs(rawPrice - targetSiteAmount) < 0.05) {
+      return {
+        ok: true,
+        items: [{ offerId: o.id, quantity: 1, offerType: "main" }],
+        matchedOfferPrice: rawPrice,
+        matchedSitePrice: sitePrice
+      };
     }
-
-    // Se nao houver valor exato cadastrado, escolhe a oferta ativa com preco mais proximo
-    const sorted = [...pool].sort(
-      (a, b) => Math.abs(Number(a.price || 0) - targetPrice) - Math.abs(Number(b.price || 0) - targetPrice)
-    );
-    return {
-      ok: true,
-      offerId: sorted[0].id,
-      matchedPrice: Number(sorted[0].price),
-      exact: false,
-      availablePrices: pool.map((o) => ({ id: o.id, price: Number(o.price), name: o.name }))
-    };
   }
 
-  return { ok: true, offerId: pool[0].id, matchedPrice: Number(pool[0].price), exact: false };
+  // 2) Tenta combinacao de 2 ofertas ativas (ex: item principal + adicional/frete)
+  for (let i = 0; i < pool.length; i++) {
+    for (let j = 0; j < pool.length; j++) {
+      const p1 = Number(pool[i].price || 0);
+      const p2 = Number(pool[j].price || 0);
+      const sumWithFee = Number((p1 + p2 + CAKTO_FEE).toFixed(2));
+      const sumRaw = Number((p1 + p2).toFixed(2));
+      if (Math.abs(sumWithFee - targetSiteAmount) < 0.05 || Math.abs(sumRaw - targetSiteAmount) < 0.05) {
+        const items = [{ offerId: pool[i].id, quantity: 1, offerType: "main" }];
+        if (i === j) {
+          items[0].quantity = 2;
+        } else {
+          items.push({ offerId: pool[j].id, quantity: 1, offerType: "bump" });
+        }
+        return {
+          ok: true,
+          items,
+          matchedOfferPrices: [p1, p2],
+          matchedSitePrice: Math.abs(sumWithFee - targetSiteAmount) < 0.05 ? sumWithFee : sumRaw
+        };
+      }
+    }
+  }
+
+  // 3) Tenta multiplos inteiros de uma oferta (ex: 2x ou 3x)
+  for (const o of pool) {
+    const p = Number(o.price || 0);
+    if (p > 0 && targetSiteAmount > p) {
+      const mult = Math.round(targetSiteAmount / p);
+      if (mult >= 2 && Math.abs(p * mult - targetSiteAmount) < 0.05) {
+        return {
+          ok: true,
+          items: [{ offerId: o.id, quantity: mult, offerType: "main" }],
+          matchedOfferPrice: p,
+          matchedSitePrice: Number((p * mult).toFixed(2))
+        };
+      }
+    }
+  }
+
+  return {
+    ok: false,
+    error: `Nenhuma oferta ou combinacao na Cakto bate com R$ ${targetSiteAmount.toFixed(2)} (com desconto de R$ ${CAKTO_FEE.toFixed(2)}).`,
+    requestedSiteAmount: targetSiteAmount,
+    expectedCaktoDiscountedPrice: Number((targetSiteAmount - CAKTO_FEE).toFixed(2)),
+    availableOffers: pool.map((o) => ({
+      id: o.id,
+      name: o.name,
+      caktoPrice: Number(o.price),
+      sitePriceWithFee: getEffectiveSitePrice(o.price)
+    }))
+  };
 }
 
 export default async function handler(req, res) {
@@ -103,20 +155,30 @@ export default async function handler(req, res) {
     const amount = Number(body.amount || 0);
     const customer = body.customer || {};
 
+    if (!amount || amount <= 0) {
+      return res.status(400).json({ ok: false, error: "Valor (amount) inválido." });
+    }
+
     const auth = await getAccessToken();
     if (!auth.ok) {
       return res.status(401).json({ ok: false, hasToken: false, tokenError: auth.error });
     }
 
-    let offerId = body.offerId || null;
+    let items = null;
     let matchInfo = null;
 
-    if (!offerId) {
-      const resolved = await resolveOfferByAmount(auth.token, amount);
+    if (body.offerId) {
+      items = [{ offerId: body.offerId, quantity: Number(body.quantity || 1), offerType: "main" }];
+    } else {
+      const resolved = await resolveOfferSelection(auth.token, amount);
       if (!resolved.ok) {
-        return res.status(400).json({ ok: false, hasToken: true, error: resolved.error });
+        return res.status(400).json({
+          ok: false,
+          hasToken: true,
+          ...resolved
+        });
       }
-      offerId = resolved.offerId;
+      items = resolved.items;
       matchInfo = resolved;
     }
 
@@ -134,7 +196,7 @@ export default async function handler(req, res) {
         docType: cleanDoc.length > 11 ? "cnpj" : "cpf",
         docNumber: cleanDoc
       },
-      items: [{ offerId, quantity: 1, offerType: "main" }]
+      items
     };
 
     const payRes = await fetch(`${API_BASE}/public_api/payments/`, {
@@ -152,7 +214,7 @@ export default async function handler(req, res) {
       return res.status(payRes.status).json({
         ok: false,
         hasToken: true,
-        offerId,
+        items,
         matchInfo,
         status: payRes.status,
         caktoError: payJson
@@ -166,7 +228,7 @@ export default async function handler(req, res) {
       refId: payJson.refId,
       amount: payJson.amount,
       requestedAmount: amount,
-      offerId,
+      items,
       matchInfo,
       pixCode,
       expirationDate: payJson.pix ? payJson.pix.expirationDate : null
