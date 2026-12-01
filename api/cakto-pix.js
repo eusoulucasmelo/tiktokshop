@@ -38,25 +38,59 @@ async function getAccessToken() {
   return { ok: true, token: cachedToken, scope: json.scope || "" };
 }
 
-async function resolveOfferId(token) {
-  if (process.env.CAKTO_OFFER_ID && String(process.env.CAKTO_OFFER_ID).trim()) {
-    return { ok: true, offerId: String(process.env.CAKTO_OFFER_ID).trim() };
-  }
-
+async function listAllOffers(token) {
   const headers = {
     Authorization: `Bearer ${token}`,
     "Content-Type": "application/json"
   };
 
-  const offersRes = await fetch(`${API_BASE}/public_api/offers/`, { headers });
-  const offersJson = await offersRes.json().catch(() => ({}));
-  const list = Array.isArray(offersJson) ? offersJson : (offersJson.results || offersJson.data || []);
-  const offer = list[0];
-  if (offer && offer.id) {
-    return { ok: true, offerId: offer.id };
+  let all = [];
+  let url = `${API_BASE}/public_api/offers/?limit=100`;
+
+  while (url) {
+    const res = await fetch(url, { headers });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) break;
+    const items = Array.isArray(json) ? json : (json.results || json.data || []);
+    all = all.concat(items);
+    url = json.next || null;
   }
 
-  return { ok: true, offerId: "m45cwvn" };
+  return all;
+}
+
+async function resolveOfferByAmount(token, targetPrice) {
+  const offers = await listAllOffers(token);
+  if (!offers.length) {
+    return { ok: false, error: "Nenhuma oferta encontrada na conta Cakto." };
+  }
+
+  const activeOffers = offers.filter((o) => {
+    const st = String(o.status || "").toLowerCase();
+    return !st || st === "active" || st === "ativo";
+  });
+  const pool = activeOffers.length ? activeOffers : offers;
+
+  if (targetPrice > 0) {
+    const exact = pool.find((o) => Math.abs(Number(o.price || 0) - targetPrice) < 0.05);
+    if (exact && exact.id) {
+      return { ok: true, offerId: exact.id, matchedPrice: Number(exact.price), exact: true };
+    }
+
+    // Se nao houver valor exato cadastrado, escolhe a oferta ativa com preco mais proximo
+    const sorted = [...pool].sort(
+      (a, b) => Math.abs(Number(a.price || 0) - targetPrice) - Math.abs(Number(b.price || 0) - targetPrice)
+    );
+    return {
+      ok: true,
+      offerId: sorted[0].id,
+      matchedPrice: Number(sorted[0].price),
+      exact: false,
+      availablePrices: pool.map((o) => ({ id: o.id, price: Number(o.price), name: o.name }))
+    };
+  }
+
+  return { ok: true, offerId: pool[0].id, matchedPrice: Number(pool[0].price), exact: false };
 }
 
 export default async function handler(req, res) {
@@ -66,6 +100,7 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
+    const amount = Number(body.amount || 0);
     const customer = body.customer || {};
 
     const auth = await getAccessToken();
@@ -73,8 +108,17 @@ export default async function handler(req, res) {
       return res.status(401).json({ ok: false, hasToken: false, tokenError: auth.error });
     }
 
-    const resolved = await resolveOfferId(auth.token);
-    const offerId = body.offerId || resolved.offerId || "m45cwvn";
+    let offerId = body.offerId || null;
+    let matchInfo = null;
+
+    if (!offerId) {
+      const resolved = await resolveOfferByAmount(auth.token, amount);
+      if (!resolved.ok) {
+        return res.status(400).json({ ok: false, hasToken: true, error: resolved.error });
+      }
+      offerId = resolved.offerId;
+      matchInfo = resolved;
+    }
 
     const cleanDoc = String(customer.docNumber || customer.cpf || "12345678909").replace(/\D/g, "");
     const cleanPhone = String(customer.phone || "5534999999999").replace(/\D/g, "");
@@ -108,8 +152,8 @@ export default async function handler(req, res) {
       return res.status(payRes.status).json({
         ok: false,
         hasToken: true,
-        scope: auth.scope,
         offerId,
+        matchInfo,
         status: payRes.status,
         caktoError: payJson
       });
@@ -121,6 +165,9 @@ export default async function handler(req, res) {
       orderId: payJson.id,
       refId: payJson.refId,
       amount: payJson.amount,
+      requestedAmount: amount,
+      offerId,
+      matchInfo,
       pixCode,
       expirationDate: payJson.pix ? payJson.pix.expirationDate : null
     });
