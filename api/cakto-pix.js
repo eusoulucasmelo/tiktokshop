@@ -60,8 +60,7 @@ async function listAllOffers(token) {
   return all;
 }
 
-function findExactCombination(pool, targetCents, maxItems = 5) {
-  // Cada oferta representa (caktoPrice + 0.99) no site
+function findExactCombination(pool, targetCents, maxItems = 6) {
   const candidates = pool
     .map((o) => ({
       id: o.id,
@@ -72,7 +71,6 @@ function findExactCombination(pool, targetCents, maxItems = 5) {
     .filter((c) => c.siteCents > 0)
     .sort((a, b) => b.siteCents - a.siteCents);
 
-  // Deduplica ofertas com mesmo valor no site para busca rapida
   const uniqueBySitePrice = [];
   const seen = new Set();
   for (const c of candidates) {
@@ -122,7 +120,6 @@ async function resolveOfferSelection(token, targetSiteAmount) {
 
   const combo = findExactCombination(pool, targetCents, 6);
   if (combo && combo.length) {
-    // Agrupa ofertas iguais somando quantity
     const grouped = new Map();
     for (const c of combo) {
       if (!grouped.has(c.id)) {
@@ -146,6 +143,7 @@ async function resolveOfferSelection(token, targetSiteAmount) {
 
   return {
     ok: false,
+    version: "v3-multi-item",
     error: `Nenhuma combinacao de ofertas na Cakto bate com R$ ${targetSiteAmount.toFixed(2)}.`,
     requestedSiteAmount: targetSiteAmount,
     availableOffers: pool.map((o) => ({
