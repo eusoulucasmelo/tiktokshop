@@ -1687,6 +1687,7 @@
 
 
 // =========================================================================
+// =========================================================================
 // INTEGRACAO CAKTO PIX VIA VERCEL FUNCTION (/api/cakto-pix)
 // =========================================================================
 (function () {
@@ -1695,6 +1696,26 @@
     var txt = el ? el.textContent : "29,90";
     var num = parseFloat(String(txt || "29,90").replace(/[^\d,]/g, "").replace(",", "."));
     return isNaN(num) ? 29.90 : num;
+  }
+
+  function obterDadosCliente() {
+    var nome = (document.getElementById("addrFullName") && document.getElementById("addrFullName").value || "").trim();
+    var email = (document.getElementById("addrEmail") && document.getElementById("addrEmail").value || "").trim();
+    var phone = (document.getElementById("addrPhone") && document.getElementById("addrPhone").value || "").replace(/\D+/g, "");
+    var cpf = (document.getElementById("addrCpf") && document.getElementById("addrCpf").value || "").replace(/\D+/g, "");
+
+    var bar = document.getElementById("addressBar");
+    var topText = bar ? (bar.querySelector(".addr-filled-top")?.textContent || "") : "";
+    if (!nome && topText) {
+      nome = topText.split(",")[0].trim();
+    }
+
+    return {
+      name: nome || "Cliente Loja",
+      email: email || "cliente@economizebrasil.com",
+      phone: phone || "34999999999",
+      docNumber: cpf || "12345678909"
+    };
   }
 
   function abrirTelaPixDireto(codigoPix, valorTotal) {
@@ -1714,12 +1735,14 @@
       big.textContent = "R$ " + Number(valorTotal || 29.90).toFixed(2).replace(".", ",");
     }
 
+    var storePix = (window.STORE_DATA && window.STORE_DATA.pix) ? window.STORE_DATA.pix : {};
+    var fullPix = (codigoPix && String(codigoPix).trim()) ? String(codigoPix).trim() : (storePix.code || "");
+
     var codeEl = document.getElementById("pixCodeShort");
     if (codeEl) {
-      var fullPix = codigoPix || (data && data.pix && data.pix.code) || "";
       var curto = fullPix
-        ? (fullPix.slice(0, 28) + "...")
-        : ((data && data.pix && data.pix.shortDisplay) || "00020101021226820014br.gov...");
+        ? (fullPix.length > 32 ? fullPix.slice(0, 28) + "..." : fullPix)
+        : (storePix.shortDisplay || "00020101021226820014br.gov...");
       codeEl.textContent = curto;
       codeEl.setAttribute("data-full-pix", fullPix);
     }
@@ -1738,6 +1761,7 @@
         ev.stopImmediatePropagation();
 
         var totalVal = lerValorTotalCheckout();
+        var customerData = obterDadosCliente();
         var origText = placeBtn.querySelector(".place-order-title");
         if (origText) origText.textContent = "Gerando PIX...";
 
@@ -1746,13 +1770,14 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             amount: totalVal,
+            customer: customerData,
             itemsSummary: "Árvore de Natal 2,10m + adicionais"
           })
         })
           .then(function (r) { return r.json(); })
-          .then(function (data) {
+          .then(function (resp) {
             if (origText) origText.textContent = "Fazer pedido";
-            var pixCode = (data && data.pixCode) ? data.pixCode : "";
+            var pixCode = (resp && resp.pixCode) ? resp.pixCode : "";
             abrirTelaPixDireto(pixCode, totalVal);
           })
           .catch(function () {
@@ -1772,9 +1797,11 @@
           navigator.clipboard.writeText(texto).catch(function () {});
         }
         var lbl = document.getElementById("copyPixLabel");
-        if (lbl) lbl.textContent = "Copiado!";
+        if (lbl) {
+          lbl.textContent = "Copiado!";
+          setTimeout(function () { lbl.textContent = "Copiar"; }, 2000);
+        }
       });
     }
   });
 })();
-
