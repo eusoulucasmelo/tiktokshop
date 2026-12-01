@@ -60,9 +60,51 @@ async function listAllOffers(token) {
   return all;
 }
 
-function getEffectiveSitePrice(offerPrice) {
-  const p = Number(offerPrice || 0);
-  return Number((p + CAKTO_FEE).toFixed(2));
+function findExactCombination(pool, targetCents, maxItems = 5) {
+  // Cada oferta representa (caktoPrice + 0.99) no site
+  const candidates = pool
+    .map((o) => ({
+      id: o.id,
+      name: o.name,
+      caktoCents: Math.round(Number(o.price || 0) * 100),
+      siteCents: Math.round((Number(o.price || 0) + CAKTO_FEE) * 100)
+    }))
+    .filter((c) => c.siteCents > 0)
+    .sort((a, b) => b.siteCents - a.siteCents);
+
+  // Deduplica ofertas com mesmo valor no site para busca rapida
+  const uniqueBySitePrice = [];
+  const seen = new Set();
+  for (const c of candidates) {
+    if (!seen.has(c.siteCents)) {
+      seen.add(c.siteCents);
+      uniqueBySitePrice.push(c);
+    }
+  }
+
+  let bestCombo = null;
+
+  function dfs(startIdx, remainingCents, current) {
+    if (Math.abs(remainingCents) <= 2) {
+      bestCombo = [...current];
+      return true;
+    }
+    if (remainingCents < 0 || current.length >= maxItems) {
+      return false;
+    }
+    for (let i = startIdx; i < uniqueBySitePrice.length; i++) {
+      const item = uniqueBySitePrice[i];
+      if (item.siteCents <= remainingCents + 2) {
+        current.push(item);
+        if (dfs(i, remainingCents - item.siteCents, current)) return true;
+        current.pop();
+      }
+    }
+    return false;
+  }
+
+  dfs(0, targetCents, []);
+  return bestCombo;
 }
 
 async function resolveOfferSelection(token, targetSiteAmount) {
@@ -76,71 +118,41 @@ async function resolveOfferSelection(token, targetSiteAmount) {
     return !st || st === "active" || st === "ativo";
   });
   const pool = activeOffers.length ? activeOffers : offers;
+  const targetCents = Math.round(targetSiteAmount * 100);
 
-  // 1) Procura oferta onde o preco na Cakto + 0,99 bate com o valor do site
-  for (const o of pool) {
-    const rawPrice = Number(o.price || 0);
-    const sitePrice = getEffectiveSitePrice(rawPrice);
-    if (Math.abs(sitePrice - targetSiteAmount) < 0.05 || Math.abs(rawPrice - targetSiteAmount) < 0.05) {
-      return {
-        ok: true,
-        items: [{ offerId: o.id, quantity: 1, offerType: "main" }],
-        matchedOfferPrice: rawPrice,
-        matchedSitePrice: sitePrice
-      };
-    }
-  }
-
-  // 2) Tenta combinacao de 2 ofertas ativas (ex: item principal + adicional/frete)
-  for (let i = 0; i < pool.length; i++) {
-    for (let j = 0; j < pool.length; j++) {
-      const p1 = Number(pool[i].price || 0);
-      const p2 = Number(pool[j].price || 0);
-      const sumWithFee = Number((p1 + p2 + CAKTO_FEE).toFixed(2));
-      const sumRaw = Number((p1 + p2).toFixed(2));
-      if (Math.abs(sumWithFee - targetSiteAmount) < 0.05 || Math.abs(sumRaw - targetSiteAmount) < 0.05) {
-        const items = [{ offerId: pool[i].id, quantity: 1, offerType: "main" }];
-        if (i === j) {
-          items[0].quantity = 2;
-        } else {
-          items.push({ offerId: pool[j].id, quantity: 1, offerType: "bump" });
-        }
-        return {
-          ok: true,
-          items,
-          matchedOfferPrices: [p1, p2],
-          matchedSitePrice: Math.abs(sumWithFee - targetSiteAmount) < 0.05 ? sumWithFee : sumRaw
-        };
+  const combo = findExactCombination(pool, targetCents, 6);
+  if (combo && combo.length) {
+    // Agrupa ofertas iguais somando quantity
+    const grouped = new Map();
+    for (const c of combo) {
+      if (!grouped.has(c.id)) {
+        grouped.set(c.id, { offerId: c.id, quantity: 0, name: c.name, sitePrice: c.siteCents / 100 });
       }
+      grouped.get(c.id).quantity += 1;
     }
-  }
 
-  // 3) Tenta multiplos inteiros de uma oferta (ex: 2x ou 3x)
-  for (const o of pool) {
-    const p = Number(o.price || 0);
-    if (p > 0 && targetSiteAmount > p) {
-      const mult = Math.round(targetSiteAmount / p);
-      if (mult >= 2 && Math.abs(p * mult - targetSiteAmount) < 0.05) {
-        return {
-          ok: true,
-          items: [{ offerId: o.id, quantity: mult, offerType: "main" }],
-          matchedOfferPrice: p,
-          matchedSitePrice: Number((p * mult).toFixed(2))
-        };
-      }
-    }
+    const items = Array.from(grouped.values()).map((g, idx) => ({
+      offerId: g.offerId,
+      quantity: g.quantity,
+      offerType: idx === 0 ? "main" : "bump"
+    }));
+
+    return {
+      ok: true,
+      items,
+      breakdown: Array.from(grouped.values())
+    };
   }
 
   return {
     ok: false,
-    error: `Nenhuma oferta ou combinacao na Cakto bate com R$ ${targetSiteAmount.toFixed(2)} (com desconto de R$ ${CAKTO_FEE.toFixed(2)}).`,
+    error: `Nenhuma combinacao de ofertas na Cakto bate com R$ ${targetSiteAmount.toFixed(2)}.`,
     requestedSiteAmount: targetSiteAmount,
-    expectedCaktoDiscountedPrice: Number((targetSiteAmount - CAKTO_FEE).toFixed(2)),
     availableOffers: pool.map((o) => ({
       id: o.id,
       name: o.name,
       caktoPrice: Number(o.price),
-      sitePriceWithFee: getEffectiveSitePrice(o.price)
+      sitePriceWithFee: Number((Number(o.price) + CAKTO_FEE).toFixed(2))
     }))
   };
 }
