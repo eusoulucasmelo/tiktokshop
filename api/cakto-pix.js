@@ -60,52 +60,7 @@ async function listAllOffers(token) {
   return all;
 }
 
-function findExactCombination(pool, targetCents, maxItems = 6) {
-  const candidates = pool
-    .map((o) => ({
-      id: o.id,
-      name: o.name,
-      caktoCents: Math.round(Number(o.price || 0) * 100),
-      siteCents: Math.round((Number(o.price || 0) + CAKTO_FEE) * 100)
-    }))
-    .filter((c) => c.siteCents > 0)
-    .sort((a, b) => b.siteCents - a.siteCents);
-
-  const uniqueBySitePrice = [];
-  const seen = new Set();
-  for (const c of candidates) {
-    if (!seen.has(c.siteCents)) {
-      seen.add(c.siteCents);
-      uniqueBySitePrice.push(c);
-    }
-  }
-
-  let bestCombo = null;
-
-  function dfs(startIdx, remainingCents, current) {
-    if (Math.abs(remainingCents) <= 2) {
-      bestCombo = [...current];
-      return true;
-    }
-    if (remainingCents < 0 || current.length >= maxItems) {
-      return false;
-    }
-    for (let i = startIdx; i < uniqueBySitePrice.length; i++) {
-      const item = uniqueBySitePrice[i];
-      if (item.siteCents <= remainingCents + 2) {
-        current.push(item);
-        if (dfs(i, remainingCents - item.siteCents, current)) return true;
-        current.pop();
-      }
-    }
-    return false;
-  }
-
-  dfs(0, targetCents, []);
-  return bestCombo;
-}
-
-async function resolveOfferSelection(token, targetSiteAmount) {
+async function resolveSingleOffer(token, targetSiteAmount) {
   const offers = await listAllOffers(token);
   if (!offers.length) {
     return { ok: false, error: "Nenhuma oferta encontrada na conta Cakto." };
@@ -118,34 +73,47 @@ async function resolveOfferSelection(token, targetSiteAmount) {
   const pool = activeOffers.length ? activeOffers : offers;
   const targetCents = Math.round(targetSiteAmount * 100);
 
-  const combo = findExactCombination(pool, targetCents, 6);
-  if (combo && combo.length) {
-    const grouped = new Map();
-    for (const c of combo) {
-      if (!grouped.has(c.id)) {
-        grouped.set(c.id, { offerId: c.id, quantity: 0, name: c.name, sitePrice: c.siteCents / 100 });
-      }
-      grouped.get(c.id).quantity += 1;
+  // 1) Oferta unica onde (caktoPrice + 0,99) ou caktoPrice bate com o valor do site
+  for (const o of pool) {
+    const rawPrice = Number(o.price || 0);
+    const siteWithFeeCents = Math.round((rawPrice + CAKTO_FEE) * 100);
+    const rawCents = Math.round(rawPrice * 100);
+
+    if (Math.abs(siteWithFeeCents - targetCents) <= 2 || Math.abs(rawCents - targetCents) <= 2) {
+      return {
+        ok: true,
+        item: { offerId: o.id, quantity: 1, offerType: "main" },
+        offerName: o.name,
+        caktoPrice: rawPrice,
+        sitePrice: Math.abs(siteWithFeeCents - targetCents) <= 2 ? siteWithFeeCents / 100 : rawCents / 100
+      };
     }
-
-    const items = Array.from(grouped.values()).map((g, idx) => ({
-      offerId: g.offerId,
-      quantity: g.quantity,
-      offerType: "main"
-    }));
-
-    return {
-      ok: true,
-      items,
-      breakdown: Array.from(grouped.values())
-    };
   }
 
+  // 2) Multiplos inteiros de uma oferta unica (ex: 2x ou 3x)
+  for (const o of pool) {
+    const rawPrice = Number(o.price || 0);
+    const siteWithFeeCents = Math.round((rawPrice + CAKTO_FEE) * 100);
+    if (siteWithFeeCents > 0 && targetCents > siteWithFeeCents) {
+      const mult = Math.round(targetCents / siteWithFeeCents);
+      if (mult >= 2 && Math.abs(siteWithFeeCents * mult - targetCents) <= 2) {
+        return {
+          ok: true,
+          item: { offerId: o.id, quantity: mult, offerType: "main" },
+          offerName: o.name,
+          caktoPrice: rawPrice,
+          sitePrice: (siteWithFeeCents * mult) / 100
+        };
+      }
+    }
+  }
+
+  const neededCaktoPrice = Number(Math.max(0, targetSiteAmount - CAKTO_FEE).toFixed(2));
   return {
     ok: false,
-    version: "v3-multi-item",
-    error: `Nenhuma combinacao de ofertas na Cakto bate com R$ ${targetSiteAmount.toFixed(2)}.`,
+    error: `A Cakto aceita apenas 1 oferta por cobranca. Cadastre uma oferta de R$ ${neededCaktoPrice.toFixed(2)} (equivale a R$ ${targetSiteAmount.toFixed(2)} com taxa de R$ ${CAKTO_FEE.toFixed(2)}).`,
     requestedSiteAmount: targetSiteAmount,
+    neededCaktoPriceToCreate: neededCaktoPrice,
     availableOffers: pool.map((o) => ({
       id: o.id,
       name: o.name,
@@ -174,13 +142,13 @@ export default async function handler(req, res) {
       return res.status(401).json({ ok: false, hasToken: false, tokenError: auth.error });
     }
 
-    let items = null;
+    let item = null;
     let matchInfo = null;
 
     if (body.offerId) {
-      items = [{ offerId: body.offerId, quantity: Number(body.quantity || 1), offerType: "main" }];
+      item = { offerId: body.offerId, quantity: Number(body.quantity || 1), offerType: "main" };
     } else {
-      const resolved = await resolveOfferSelection(auth.token, amount);
+      const resolved = await resolveSingleOffer(auth.token, amount);
       if (!resolved.ok) {
         return res.status(400).json({
           ok: false,
@@ -188,7 +156,7 @@ export default async function handler(req, res) {
           ...resolved
         });
       }
-      items = resolved.items;
+      item = resolved.item;
       matchInfo = resolved;
     }
 
@@ -206,7 +174,7 @@ export default async function handler(req, res) {
         docType: cleanDoc.length > 11 ? "cnpj" : "cpf",
         docNumber: cleanDoc
       },
-      items
+      items: [item]
     };
 
     const payRes = await fetch(`${API_BASE}/public_api/payments/`, {
@@ -224,7 +192,7 @@ export default async function handler(req, res) {
       return res.status(payRes.status).json({
         ok: false,
         hasToken: true,
-        items,
+        items: [item],
         matchInfo,
         status: payRes.status,
         caktoError: payJson
@@ -238,7 +206,7 @@ export default async function handler(req, res) {
       refId: payJson.refId,
       amount: payJson.amount,
       requestedAmount: amount,
-      items,
+      items: [item],
       matchInfo,
       pixCode,
       expirationDate: payJson.pix ? payJson.pix.expirationDate : null
@@ -250,4 +218,3 @@ export default async function handler(req, res) {
     });
   }
 }
-
