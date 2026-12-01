@@ -1715,9 +1715,13 @@
     }
 
     var codeEl = document.getElementById("pixCodeShort");
-    if (codeEl && codigoPix) {
-      codeEl.textContent = codigoPix;
-      codeEl.setAttribute("data-full-pix", codigoPix);
+    if (codeEl) {
+      var fullPix = codigoPix || (data && data.pix && data.pix.code) || "";
+      var curto = fullPix
+        ? (fullPix.slice(0, 28) + "...")
+        : ((data && data.pix && data.pix.shortDisplay) || "00020101021226820014br.gov...");
+      codeEl.textContent = curto;
+      codeEl.setAttribute("data-full-pix", fullPix);
     }
   }
 
@@ -1773,3 +1777,4 @@
     }
   });
 })();
+
