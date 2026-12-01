@@ -1,26 +1,41 @@
 ﻿import crypto from "crypto";
 
 const API_BASE = "https://api.cakto.com.br";
+let cachedToken = null;
+let cachedTokenExpiresAt = 0;
 
 async function getAccessToken() {
+  if (cachedToken && Date.now() < cachedTokenExpiresAt) {
+    return { ok: true, token: cachedToken };
+  }
+
   const clientId = (process.env.CAKTO_CLIENT_ID || "").trim();
   const clientSecret = (process.env.CAKTO_CLIENT_SECRET || "").trim();
+
+  if (!clientId || !clientSecret) {
+    return { ok: false, error: "CAKTO_CLIENT_ID ou CAKTO_CLIENT_SECRET ausentes na Vercel" };
+  }
 
   const params = new URLSearchParams();
   params.append("client_id", clientId);
   params.append("client_secret", clientSecret);
-  params.append("grant_type", "client_credentials");
 
   const res = await fetch(`${API_BASE}/public_api/token/`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: params.toString()
   });
+
   const json = await res.json().catch(() => ({}));
   if (!res.ok || !json.access_token) {
-    return { ok: false, error: json };
+    return { ok: false, status: res.status, error: json };
   }
-  return { ok: true, token: json.access_token };
+
+  cachedToken = json.access_token;
+  const expiresInSec = Number(json.expires_in || 36000);
+  cachedTokenExpiresAt = Date.now() + Math.max(60, expiresInSec - 300) * 1000;
+
+  return { ok: true, token: cachedToken, scope: json.scope || "" };
 }
 
 async function resolveOfferId(token, targetPrice) {
@@ -33,17 +48,21 @@ async function resolveOfferId(token, targetPrice) {
   const offersJson = await offersRes.json().catch(() => ({}));
   const list = Array.isArray(offersJson) ? offersJson : (offersJson.results || []);
   const offer = list[0];
-  if (!offer || !offer.id) return null;
+  if (!offer || !offer.id) return { ok: false, step: "list_offers", status: offersRes.status, detail: offersJson };
 
   if (targetPrice > 0 && Number(offer.price) !== Number(targetPrice)) {
-    await fetch(`${API_BASE}/public_api/offers/${offer.id}/`, {
+    const patchRes = await fetch(`${API_BASE}/public_api/offers/${offer.id}/`, {
       method: "PATCH",
       headers,
       body: JSON.stringify({ price: Number(targetPrice.toFixed(2)) })
-    }).catch(() => null);
+    });
+    if (!patchRes.ok) {
+      const patchErr = await patchRes.json().catch(() => ({}));
+      return { ok: false, step: "patch_offer", status: patchRes.status, detail: patchErr, offerId: offer.id };
+    }
   }
 
-  return offer.id;
+  return { ok: true, offerId: offer.id };
 }
 
 export default async function handler(req, res) {
@@ -61,13 +80,18 @@ export default async function handler(req, res) {
       return res.status(401).json({ ok: false, hasToken: false, tokenError: auth.error });
     }
 
-    const offerId = body.offerId || (await resolveOfferId(auth.token, amount));
+    let offerId = body.offerId || null;
     if (!offerId) {
-      return res.status(400).json({
-        ok: false,
-        hasToken: true,
-        error: "Nenhuma oferta encontrada na conta Cakto."
-      });
+      const resolved = await resolveOfferId(auth.token, amount);
+      if (!resolved.ok) {
+        return res.status(400).json({
+          ok: false,
+          hasToken: true,
+          scope: auth.scope,
+          offerError: resolved
+        });
+      }
+      offerId = resolved.offerId;
     }
 
     const cleanDoc = String(customer.docNumber || customer.cpf || "12345678909").replace(/\D/g, "");
@@ -102,6 +126,7 @@ export default async function handler(req, res) {
       return res.status(payRes.status).json({
         ok: false,
         hasToken: true,
+        scope: auth.scope,
         status: payRes.status,
         caktoError: payJson
       });
@@ -114,8 +139,7 @@ export default async function handler(req, res) {
       refId: payJson.refId,
       amount: payJson.amount,
       pixCode,
-      expirationDate: payJson.pix ? payJson.pix.expirationDate : null,
-      raw: payJson
+      expirationDate: payJson.pix ? payJson.pix.expirationDate : null
     });
   } catch (err) {
     return res.status(500).json({
