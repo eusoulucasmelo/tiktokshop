@@ -4,7 +4,7 @@
   }
 
   const clientId = process.env.CAKTO_CLIENT_ID || "MDPWWGgB93N4IL7DzV3Ja57vh3rtyKl1j863dNlS";
-  const clientSecret = process.env.CAKTO_CLIENT_SECRET || "xVCS2zGU6KnU4kj4VX4GwDQKsoOGgLXjOFIETlqVGuROc5BHAr4ixrwUwgcAJGYLkvNRC87ttEwh2FVNearwyFJX383WPFv0d4hIx1wlL6zS4IuD6mB0p9nYxIzkKzba";
+  const clientSecret = process.env.CAKTO_CLIENT_SECRET || "xVCS2zGU6KnU4kj4VX4GwDQKsoOGgLXjOFiETlqVGuROc5BHAr4ixrwUwgcAJGYLkvNRC87ttEwh2FVNearwyFJX383WPFv0d4hIx1wlL6zS4IuD6mB0p9nYxIzkKzba";
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
