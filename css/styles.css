@@ -1118,3 +1118,49 @@ button[aria-label="Chat"] svg,
   height: 68px !important;
   box-shadow: none !important;
 }
+
+/* === ESTILO FINAL BARRA INFERIOR (ADICIONAR AO CARRINHO + COMPRAR AGORA / FRETE GRATIS) === */
+#addToCartBtn,
+#allRevCartBtn,
+.main-cart-plus-btn,
+.all-rev-cart-pill {
+  width: auto !important;
+  min-width: 112px !important;
+  height: 46px !important;
+  padding: 6px 16px !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: #f1f1f2 !important;
+  color: #161823 !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  flex: 0 0 auto !important;
+}
+
+#addToCartBtn img,
+#allRevCartBtn img,
+.carrinho-btn-img {
+  display: none !important;
+}
+
+.buy-now-main {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.buy-now-sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+  margin-top: 2px;
+  opacity: 0.96;
+}
