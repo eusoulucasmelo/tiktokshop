@@ -1,5 +1,5 @@
 ﻿window.STORE_DATA = {
-  pageTitle: "[Economize Brasil] Kit Ferramentas 2.10m · 1800 Galhos 48Vf | Íon Lítio Baterias Sem Fio",
+  pageTitle: "[Grupo Franco] Kit Ferramentas 2.10m · 1800 Galhos 48Vf | Íon Lítio Baterias Sem Fio",
   countdowns: {
     flashSaleSeconds: 22 * 3600 + 40 * 60 + 59,
     couponSeconds: 22 * 3600 + 35 * 60 + 17,
@@ -30,7 +30,7 @@
     originalPrice: 326.33,
     installmentsText: "9x de R$ 7,54 sem juros",
     maxDiscountBanner: "Desconto máximo de R$ 228,43 aplicado",
-    title: "[Economize Brasil] Kit Ferramentas 2.10m · 1800 Galhos 48Vf | Íon Lítio Baterias Sem Fio| Martelete + Esmerilhadeira +...",
+    title: "[Grupo Franco] Kit Ferramentas 2.10m · 1800 Galhos 48Vf | Íon Lítio Baterias Sem Fio| Martelete + Esmerilhadeira +...",
     rating: "4.8",
     ratingCount: "(236)",
     soldText: "3.471 vendidos",
@@ -139,16 +139,16 @@
     }
   ],
   store: {
-    circleBadge: "Economize Brasil",
-    name: "Economize Brasil",
+    circleBadge: "Grupo Franco",
+    name: "Grupo Franco",
     soldBadge: "20 mil vendido(a)",
     statLeft: "100% responde em 24horas",
     statRight: "100% envios pontuais",
     packageQuantity: "4",
-    descriptionHeading: "Bem-vindo à Economize Brasil",
+    descriptionHeading: "Bem-vindo à Grupo Franco",
     descriptionParagraphs: [
       "A seguir, apresentamos nossa linha de produtos. Caso tenha alguma dúvida sobre nossos produtos, entre em contato com nosso serviço de atendimento ao cliente. Responderemos o mais breve possível durante o horário comercial.",
-      "Economize Brasil Kit de Ferramentas Sem Fio 2.10m · 1800 Galhos 48Vf com Motores Brushless e 2 Baterias de Lítio",
+      "Grupo Franco Kit de Ferramentas Sem Fio 2.10m · 1800 Galhos 48Vf com Motores Brushless e 2 Baterias de Lítio",
       "Conjunto profissional de ferramentas elétricas sem fio, ideal para reformas, manutenção, montagem, perfuração, corte e reparos em geral com praticidade e autonomia."
     ]
   },
@@ -179,7 +179,7 @@
     }
   ],
   pix: {
-    code: "00020101021226820014br.gov.bcb.pix2560pix.caktopay.exemplo/01234567895204000053039865802BR5913Economize Brasil_TOOLS6008UBERABA62070503***6304ABCD",
+    code: "00020101021226820014br.gov.bcb.pix2560pix.caktopay.exemplo/01234567895204000053039865802BR5913Grupo Franco_TOOLS6008UBERABA62070503***6304ABCD",
     shortDisplay: "00020101021226820014br.gov...",
     instructions: "Copie o código de pagamento acima, selecione Pix no seu app de internet ou de banco e cole o código.",
     caktoCheckoutEndpoint: "/api/cakto/create-pix"
@@ -414,7 +414,7 @@
   }
 
   function render() {
-    document.title = "[Economize Brasil]"; let fav = document.querySelector("link[rel*=\x27icon\x27]"); if (!fav) { fav = document.createElement("link"); fav.rel = "icon"; document.head.appendChild(fav); } fav.href = "assets/logo.jpg";
+    document.title = "[Grupo Franco]"; let fav = document.querySelector("link[rel*=\x27icon\x27]"); if (!fav) { fav = document.createElement("link"); fav.rel = "icon"; document.head.appendChild(fav); } fav.href = "assets/logo.jpg";
     document.getElementById("heroKicker").textContent = data.hero.topBannerTitle;
     document.getElementById("heroSubkicker").textContent = data.hero.topBannerSubtitle;
     renderHeroGallery();
@@ -755,12 +755,12 @@
 
         data.store = {
       circleBadge: "ECO",
-      name: "Economize Brasil",
+      name: "Grupo Franco",
       soldBadge: "20 mil vendido(a)",
       statLeft: "100% responde em 24horas",
       statRight: "100% envios pontuais",
       packageQuantity: "1",
-      descriptionHeading: "Bem-vindo à Economize Brasil",
+      descriptionHeading: "Bem-vindo à Grupo Franco",
       descriptionParagraphs: [
         "A seguir, apresentamos nossa linha de produtos. Caso tenha alguma dúvida sobre nossos produtos, entre em contato com nosso serviço de atendimento ao cliente. Responderemos o mais breve possível durante o horário comercial.",
         "Árvore de Natal Desmontável com Galhos Cheios e Base Estável",
@@ -1805,3 +1805,4 @@
     }
   });
 })();
+
